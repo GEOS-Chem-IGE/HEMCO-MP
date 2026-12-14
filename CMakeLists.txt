@@ -39,7 +39,7 @@ add_library(HEMCOBuildProperties INTERFACE)
 #---------------------------------------------------------------------
 # Default compiler options
 #
-# HEMCO_Fortran_FLAGS_<COMPILER_ID> : common flags (all build types) 
+# HEMCO_Fortran_FLAGS_<COMPILER_ID> : common flags (all build types)
 # HEMCO_Fortran_FLAGS_<CONFIG>_<COMPILER_ID> : types-specific flags
 #
 # Valid COMPILER_ID: Intel and GNU
@@ -63,12 +63,22 @@ set(HEMCO_Fortran_FLAGS_DEBUG_Intel
    CACHE STRING "HEMCO compiler flags for build type debug with Intel compilers"
 )
 
-set(HEMCO_Fortran_FLAGS_GNU
-   -cpp -w -std=legacy -fautomatic -fno-align-commons -fconvert=big-endian
-   -fno-range-check -mcmodel=medium -fbacktrace -g -DLINUX_GFORTRAN
-   -ffree-line-length-none
-   CACHE STRING "HEMCO compiler flags for all build types with GNU compilers"
-)
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64")
+  # arm based processors only support mcmodels of large small tiny
+  set(HEMCO_Fortran_FLAGS_GNU
+    -cpp -w -std=legacy -fautomatic -fno-align-commons -fconvert=big-endian
+    -fno-range-check -mcmodel=small -fbacktrace -g -DLINUX_GFORTRAN
+    -ffree-line-length-none
+    CACHE STRING "HEMCO compiler flags for all build types with GNU compilers"
+  )
+else()
+  set(HEMCO_Fortran_FLAGS_GNU
+    -cpp -w -std=legacy -fautomatic -fno-align-commons -fconvert=big-endian
+    -fno-range-check -mcmodel=medium -fbacktrace -g -DLINUX_GFORTRAN
+    -ffree-line-length-none
+    CACHE STRING "HEMCO compiler flags for all build types with GNU compilers"
+  )
+endif()
 set(HEMCO_Fortran_FLAGS_RELEASE_GNU
    -O3 -funroll-loops
    CACHE STRING "HEMCO compiler flags for build type release with GNU compilers"
@@ -78,7 +88,7 @@ set(HEMCO_Fortran_FLAGS_RELWITHDEBINFO_GNU
    CACHE STRING "HEMCO compiler flags for build type relwithdebinfo with GNU compilers"
 )
 set(HEMCO_Fortran_FLAGS_DEBUG_GNU
-   -g -gdwarf-2 -gstrict-dwarf -O0 -Wall -Wextra -Wconversion -Warray-temporaries 
+   -g -gdwarf-2 -gstrict-dwarf -O0 -Wall -Wextra -Wconversion -Warray-temporaries
    -fcheck=array-temps -ffpe-trap=invalid,zero,overflow -finit-real=snan -fcheck=bounds -fcheck=pointer
    -fcheck=no-recursion
    CACHE STRING "HEMCO compiler flags for build type debug with GNU compilers"
@@ -318,7 +328,7 @@ if(HEMCO_EXTERNAL_CONFIG AND MAPL_ESMF)
         INTERFACE $<LINK_ONLY:MAPL.base>
         INTERFACE $<LINK_ONLY:MAPL.generic>
     )
-    target_include_directories(HEMCOBuildProperties 
+    target_include_directories(HEMCOBuildProperties
         INTERFACE $<TARGET_PROPERTY:MAPL.base,INTERFACE_INCLUDE_DIRECTORIES>
         INTERFACE $<TARGET_PROPERTY:MAPL.generic,INTERFACE_INCLUDE_DIRECTORIES>
     )
